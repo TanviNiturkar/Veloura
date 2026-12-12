@@ -85,6 +85,16 @@
       background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
     }
 
+    /* Soft Vignette for Zoomed Plate Finale so centered text pops crisply */
+    #finale-vignette {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, rgba(245, 239, 230, 0.78) 0%, rgba(245, 239, 230, 0.36) 58%, transparent 100%);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 25;
+    }
+
     /* Chapter Panels */
     .chapter-panel {
       position: absolute;
@@ -94,6 +104,7 @@
       opacity: 0;
       pointer-events: none;
       visibility: hidden;
+      z-index: 30;
     }
     .chapter-panel.active {
       pointer-events: auto;
@@ -114,16 +125,6 @@
       height: 20px;
       opacity: 0.9;
     }
-
-    @keyframes marquee {
-      0% { transform: translateX(0%); }
-      100% { transform: translateX(-50%); }
-    }
-    .animate-marquee {
-      display: flex;
-      width: max-content;
-      animation: marquee 28s linear infinite;
-    }
   </style>
 </head>
 <body>
@@ -139,37 +140,49 @@
     <p id="load-percent" class="text-xs tracking-[0.25em] text-[#7A6658]">0%</p>
   </div>
 
-  <!-- Fixed Minimal Header -->
-  <header id="navbar" class="fixed top-0 left-0 right-0 z-30 flex items-center justify-between px-5 md:px-14 py-5 md:py-6 transition-colors duration-500">
+  <!-- Fixed Minimal Header with ASMR Sound Toggle -->
+  <header id="navbar" class="fixed top-0 left-0 right-0 z-40 flex items-center justify-between px-5 md:px-14 py-5 md:py-6 transition-colors duration-500">
     <div class="text-[11px] md:text-xs tracking-[0.25em] opacity-80">
       <span id="chapter-num">01</span> <span class="opacity-40 mx-1">/</span> <span class="opacity-50">04</span>
     </div>
+
     <a href="#" onclick="goToSlide(0)" class="font-serif-luxury text-xl md:text-[28px] tracking-[0.24em] md:tracking-[0.26em]">VELOURA</a>
-    <button onclick="openModal()" class="text-[10px] md:text-[11px] uppercase tracking-[0.18em] px-4 md:px-5 py-2 md:py-2.5 rounded-full border border-current/25 hover:border-current transition-all cursor-pointer">
-      Reserve Box
-    </button>
+
+    <div class="flex items-center gap-2.5 md:gap-4">
+      <button onclick="toggleSound()" id="sound-btn" class="text-[10px] uppercase tracking-[0.16em] px-3.5 py-2 rounded-full border border-current/25 hover:border-current transition-all cursor-pointer flex items-center gap-1.5">
+        <span id="sound-icon">🔇</span>
+        <span id="sound-label" class="hidden sm:inline">Enable Sound</span>
+      </button>
+
+      <button onclick="openModal()" class="text-[10px] md:text-[11px] uppercase tracking-[0.18em] px-4 md:px-5 py-2 md:py-2.5 rounded-full border border-current/25 hover:border-current transition-all cursor-pointer">
+        Reserve Box
+      </button>
+    </div>
   </header>
 
   <!-- Right-Side Minimal Chapter Navigation Dots -->
-  <div id="dots-nav" class="fixed right-3 md:right-10 top-1/2 -translate-y-1/2 z-30 flex flex-col items-center gap-2.5 md:gap-3">
+  <div id="dots-nav" class="fixed right-3 md:right-10 top-1/2 -translate-y-1/2 z-40 flex flex-col items-center gap-2.5 md:gap-3">
     <button onclick="goToSlide(0)" class="dot-btn active" aria-label="Chapter 1"></button>
     <button onclick="goToSlide(1)" class="dot-btn" aria-label="Chapter 2"></button>
     <button onclick="goToSlide(2)" class="dot-btn" aria-label="Chapter 3"></button>
     <button onclick="goToSlide(3)" class="dot-btn" aria-label="Chapter 4"></button>
-    <button onclick="goToSlide(4)" class="dot-btn" aria-label="Collection"></button>
+    <button onclick="goToSlide(4)" class="dot-btn" aria-label="Plate Finale"></button>
   </div>
 
-  <!-- TRAVELLING DESSERT STAGE -->
+  <!-- TRAVELLING DESSERT STAGE (With Crisp Native ASMR Audio) -->
   <div class="stage-anchor">
     <div id="truffle-stage">
-      <video id="vid-1" class="truffle-video active" src="clip1.mp4" muted playsinline webkit-playsinline preload="auto"></video>
-      <video id="vid-2" class="truffle-video" src="clip2.mp4" muted playsinline webkit-playsinline preload="auto"></video>
-      <video id="vid-3" class="truffle-video" src="clip3.mp4" muted playsinline webkit-playsinline preload="auto"></video>
-      <video id="vid-4" class="truffle-video" src="clip4.mp4" muted playsinline webkit-playsinline preload="auto"></video>
+      <video id="vid-1" class="truffle-video active" src="clip1.mp4" playsinline webkit-playsinline preload="auto"></video>
+      <video id="vid-2" class="truffle-video" src="clip2.mp4" playsinline webkit-playsinline preload="auto"></video>
+      <video id="vid-3" class="truffle-video" src="clip3.mp4" playsinline webkit-playsinline preload="auto"></video>
+      <video id="vid-4" class="truffle-video" src="clip4.mp4" playsinline webkit-playsinline preload="auto"></video>
     </div>
   </div>
 
-  <!-- 5 FULL-SCREEN SNAP SLIDES (Responsive Mobile Top-Text + Bottom-Truffle Layout) -->
+  <!-- Soft Vignette for Zoomed Plate Finale (Appears after 3-second hold!) -->
+  <div id="finale-vignette"></div>
+
+  <!-- 5 FULL-SCREEN SNAP CHAPTERS -->
   <main class="relative w-full h-[100dvh] overflow-hidden">
 
     <!-- SLIDE 0 (CHAPTER 1) -->
@@ -182,8 +195,8 @@
         <p class="text-xs sm:text-sm leading-relaxed font-light opacity-75 max-w-xs mx-auto md:mx-0 mb-5 md:mb-7">
           72% single-origin Ecuadorian dark chocolate, tempered by hand to a razor-thin snap over velvety Bronte pistachio cream.
         </p>
-        <button onclick="goToSlide(1)" class="px-5 md:px-6 py-2.5 md:py-3 rounded-full bg-[#1E140E] text-[#F5EFE6] text-[10px] md:text-[11px] uppercase tracking-[0.2em] hover:opacity-85 transition cursor-pointer">
-          Swipe to Taste ↓
+        <button onclick="unlockAndAdvance()" class="px-5 md:px-6 py-2.5 md:py-3 rounded-full bg-[#1E140E] text-[#F5EFE6] text-[10px] md:text-[11px] uppercase tracking-[0.2em] hover:opacity-85 transition cursor-pointer">
+          Taste with Sound ↓
         </button>
       </div>
     </section>
@@ -214,7 +227,7 @@
       </div>
     </section>
 
-    <!-- SLIDE 3 (CHAPTER 4) -->
+    <!-- SLIDE 3 (CHAPTER 4 — The Cut on the Plate) -->
     <section id="slide-3" class="chapter-panel max-w-[1440px] mx-auto px-6 md:px-20 flex flex-col md:flex-row items-center justify-start md:justify-between pt-[13vh] md:pt-0 text-center md:text-left">
       <div class="slide-content max-w-sm z-10">
         <p class="text-[10px] uppercase tracking-[0.32em] opacity-60 mb-2 md:mb-3">04 — The Cut</p>
@@ -224,43 +237,30 @@
         <p class="text-xs sm:text-sm leading-relaxed font-light opacity-75 max-w-xs mx-auto md:mx-0 mb-5 md:mb-7">
           Small-batch Parisian confections, hand-numbered and shipped chilled in velvet-lined collector coffrets.
         </p>
-        <button onclick="openModal()" class="px-5 md:px-6 py-2.5 md:py-3 rounded-full bg-[#1E140E] text-[#F5EFE6] text-[10px] md:text-[11px] uppercase tracking-[0.2em] hover:opacity-85 transition cursor-pointer">
-          Reserve Box — €68
+        <button onclick="goToSlide(4)" class="px-5 md:px-6 py-2.5 md:py-3 rounded-full bg-[#1E140E] text-[#F5EFE6] text-[10px] md:text-[11px] uppercase tracking-[0.2em] hover:opacity-85 transition cursor-pointer">
+          View Coffret ↓
         </button>
       </div>
     </section>
 
-    <!-- SLIDE 4 (FINAL COLLECTION & FOOTER) -->
-    <section id="slide-4" class="chapter-panel flex flex-col justify-between pt-20 md:pt-24 pb-8 md:pb-10 bg-[#F5EFE6] text-[#1E140E]">
-      <div class="w-full overflow-hidden py-3 md:py-4 border-y border-[#1E140E]/10">
-        <div class="animate-marquee text-[10px] md:text-[11px] uppercase tracking-[0.32em] text-[#7A6658]">
-          <span class="mx-6 md:mx-8">72% Single-Origin Ecuadorian Cacao</span><span>•</span>
-          <span class="mx-6 md:mx-8">Bronte Green Pistachio</span><span>•</span>
-          <span class="mx-6 md:mx-8">Piedmont Hazelnut Gelato</span><span>•</span>
-          <span class="mx-6 md:mx-8">24k Edible Gold Leaf</span><span>•</span>
-          <span class="mx-6 md:mx-8">Small-Batch Parisian Atelier</span><span>•</span>
-          <span class="mx-6 md:mx-8">72% Single-Origin Ecuadorian Cacao</span><span>•</span>
-          <span class="mx-6 md:mx-8">Bronte Green Pistachio</span><span>•</span>
-          <span class="mx-6 md:mx-8">Piedmont Hazelnut Gelato</span><span>•</span>
-          <span class="mx-6 md:mx-8">24k Edible Gold Leaf</span><span>•</span>
-          <span class="mx-6 md:mx-8">Small-Batch Parisian Atelier</span><span>•</span>
-        </div>
-      </div>
+    <!-- SLIDE 4 (ZOOMED PLATE FINALE — Appears smoothly after 3-second hold on the zoomed plate!) -->
+    <section id="slide-4" class="chapter-panel flex flex-col justify-between items-center text-center px-6 pt-24 pb-7 text-[#1E140E]">
+      <div></div>
 
-      <div class="slide-content max-w-4xl mx-auto px-6 text-center my-auto">
-        <p class="text-[10px] uppercase tracking-[0.32em] text-[#7A6658] mb-2 md:mb-3">Limited Atelier Release</p>
-        <h3 class="font-serif-luxury text-3xl sm:text-4xl md:text-6xl font-light mb-3 md:mb-4">
-          The <span class="italic">Veloura</span> Coffret — Box of 6
+      <div class="slide-content max-w-xl mx-auto z-10">
+        <p class="text-[10px] uppercase tracking-[0.34em] text-[#7A6658] mb-2 md:mb-3">Limited Atelier Release • Box of 6</p>
+        <h3 class="font-serif-luxury text-4xl sm:text-5xl md:text-6xl font-light mb-3 md:mb-4">
+          The <span class="italic">Veloura</span> Coffret
         </h3>
-        <p class="text-xs sm:text-sm text-[#7A6658] max-w-md mx-auto font-light leading-relaxed mb-6 md:mb-8">
-          Individually sealed in gold-embossed velvet and delivered chilled within 24 hours of tempering.
+        <p class="text-xs sm:text-sm text-[#4A3B32] max-w-md mx-auto font-normal leading-relaxed mb-6 md:mb-8">
+          72% Ecuadorian cacao, Bronte pistachio & 24k gold leaf. Individually sealed and delivered chilled within 24 hours of tempering.
         </p>
-        <button onclick="openModal()" class="px-7 md:px-9 py-3 md:py-3.5 rounded-full bg-[#1E140E] text-[#F5EFE6] text-[11px] md:text-xs uppercase tracking-[0.24em] hover:bg-[#362419] transition-all cursor-pointer">
+        <button onclick="openModal()" class="px-8 md:px-10 py-3.5 rounded-full bg-[#1E140E] text-[#F5EFE6] text-[11px] md:text-xs uppercase tracking-[0.24em] hover:bg-[#362419] transition-all cursor-pointer shadow-xl">
           Reserve Collection — €68
         </button>
       </div>
 
-      <div class="max-w-5xl w-full mx-auto px-6 pt-5 border-t border-[#1E140E]/10 flex flex-col md:flex-row items-center justify-between gap-2 md:gap-4 text-[11px] md:text-xs text-[#7A6658] text-center">
+      <div class="max-w-5xl w-full pt-4 border-t border-[#1E140E]/15 flex flex-col md:flex-row items-center justify-between gap-2 md:gap-4 text-[11px] md:text-xs text-[#5C4C42] text-center z-10">
         <span class="font-serif-luxury text-base md:text-lg tracking-[0.22em] text-[#1E140E]">VELOURA</span>
         <p>
           Want a scroll-driven site like this for your brand?
@@ -274,7 +274,7 @@
 
   </main>
 
-  <!-- Subtle 6-Second Clip Progress Bar -->
+  <!-- Subtle Clip Progress Bar -->
   <div class="fixed bottom-0 left-0 right-0 h-[2px] bg-current/10 z-30">
     <div id="clip-progress" class="h-full w-0 bg-current opacity-60"></div>
   </div>
@@ -302,6 +302,7 @@
 
   <script>
     const stage = document.getElementById('truffle-stage');
+    const finaleVignette = document.getElementById('finale-vignette');
     const videos = [
       document.getElementById('vid-1'),
       document.getElementById('vid-2'),
@@ -317,28 +318,77 @@
     ];
     const dots = document.querySelectorAll('.dot-btn');
 
+    let isMuted = false;
+    let audioUnlocked = false;
+    let finaleDelayCall = null;
+
+    function updateSoundUI() {
+      const icon = document.getElementById('sound-icon');
+      const label = document.getElementById('sound-label');
+      if (isMuted || !audioUnlocked) {
+        icon.innerText = '🔇';
+        label.innerText = 'Enable Sound';
+      } else {
+        icon.innerText = '🔊';
+        label.innerText = 'ASMR On';
+      }
+    }
+
+    function unlockAudio() {
+      if (audioUnlocked) return;
+      audioUnlocked = true;
+      videos.forEach((v, i) => {
+        v.muted = isMuted;
+        v.volume = 1.0;
+        if (i === currentSlide && currentSlide < 4 && v.paused) {
+          v.play().catch(() => {});
+        }
+      });
+      updateSoundUI();
+    }
+
+    function toggleSound() {
+      audioUnlocked = true;
+      isMuted = !isMuted;
+      videos.forEach((v, i) => {
+        v.muted = isMuted;
+        v.volume = 1.0;
+        if (i === currentSlide && currentSlide < 4 && v.paused) {
+          v.play().catch(() => {});
+        }
+      });
+      updateSoundUI();
+    }
+
+    function unlockAndAdvance() {
+      unlockAudio();
+      goToSlide(1);
+    }
+
+    ['click', 'touchstart', 'keydown'].forEach(evt => {
+      window.addEventListener(evt, unlockAudio, { once: true, passive: true });
+    });
+
     function getSlideConfig(index) {
       const isMobile = window.innerWidth < 768;
 
       if (isMobile) {
-        // Mobile: Center horizontally (0vw) & sit cleanly in the lower half (18vh) below top text
         const mobileConfigs = [
-          { bg: '#F5EFE6', text: '#1E140E', num: '01', x: '0vw', y: '18vh', scale: 1.08, opacity: 1 },
-          { bg: '#EFE7DA', text: '#1E140E', num: '02', x: '0vw', y: '18vh', scale: 1.10, opacity: 1 },
-          { bg: '#23140D', text: '#F7EFE5', num: '03', x: '0vw', y: '16vh', scale: 1.12, opacity: 1 },
-          { bg: '#F5EFE6', text: '#1E140E', num: '04', x: '0vw', y: '18vh', scale: 1.08, opacity: 1 },
-          { bg: '#F5EFE6', text: '#1E140E', num: '04', x: '0vw', y: '5vh',  scale: 0.95, opacity: 0 }
+          { bg: '#F5EFE6', text: '#1E140E', num: '01', x: '0vw', y: '18vh', scale: 1.08, opacity: 1, vignette: 0 },
+          { bg: '#EFE7DA', text: '#1E140E', num: '02', x: '0vw', y: '18vh', scale: 1.10, opacity: 1, vignette: 0 },
+          { bg: '#23140D', text: '#F7EFE5', num: '03', x: '0vw', y: '16vh', scale: 1.12, opacity: 1, vignette: 0 },
+          { bg: '#F5EFE6', text: '#1E140E', num: '04', x: '0vw', y: '18vh', scale: 1.08, opacity: 1, vignette: 0 },
+          { bg: '#F5EFE6', text: '#1E140E', num: '04', x: '0vw', y: '2vh',  scale: 1.36, opacity: 1, vignette: 1 }
         ];
         return mobileConfigs[index];
       }
 
-      // Desktop layout
       const desktopConfigs = [
-        { bg: '#F5EFE6', text: '#1E140E', num: '01', x: '17vw', y: '2vh',  scale: 1.02, opacity: 1 },
-        { bg: '#EFE7DA', text: '#1E140E', num: '02', x: '16vw', y: '3vh',  scale: 1.05, opacity: 1 },
-        { bg: '#23140D', text: '#F7EFE5', num: '03', x: '0vw',  y: '22vh', scale: 0.96, opacity: 1 },
-        { bg: '#F5EFE6', text: '#1E140E', num: '04', x: '16vw', y: '5vh',  scale: 1.02, opacity: 1 },
-        { bg: '#F5EFE6', text: '#1E140E', num: '04', x: '16vw', y: '-8vh', scale: 0.94, opacity: 0 }
+        { bg: '#F5EFE6', text: '#1E140E', num: '01', x: '17vw', y: '2vh',  scale: 1.02, opacity: 1, vignette: 0 },
+        { bg: '#EFE7DA', text: '#1E140E', num: '02', x: '16vw', y: '3vh',  scale: 1.05, opacity: 1, vignette: 0 },
+        { bg: '#23140D', text: '#F7EFE5', num: '03', x: '0vw',  y: '22vh', scale: 0.96, opacity: 1, vignette: 0 },
+        { bg: '#F5EFE6', text: '#1E140E', num: '04', x: '16vw', y: '5vh',  scale: 1.02, opacity: 1, vignette: 0 },
+        { bg: '#F5EFE6', text: '#1E140E', num: '04', x: '0vw',  y: '2vh',  scale: 1.32, opacity: 1, vignette: 1 }
       ];
       return desktopConfigs[index];
     }
@@ -351,7 +401,6 @@
       const isMobile = window.innerWidth < 768;
       let loadedCount = 0;
 
-      // On mobile, load native video streams directly so iOS Safari/Chrome autoplay policies never block blob URLs
       await Promise.all(videos.map(async (v, idx) => {
         if (!isMobile) {
           try {
@@ -386,16 +435,15 @@
         if (i === index) {
           v.classList.add('active');
           v.currentTime = 0;
-          v.playbackRate = 0.66;
+          v.playbackRate = 0.85;
+          v.muted = isMuted || !audioUnlocked;
+          v.volume = 1.0;
+
           const playPromise = v.play();
           if (playPromise !== undefined) {
             playPromise.catch(() => {
-              // Fallback: unlock playback on first user touch if mobile power-save blocked initial autoplay
-              const unlock = () => {
-                v.play().catch(() => {});
-                window.removeEventListener('touchstart', unlock);
-              };
-              window.addEventListener('touchstart', unlock, { once: true });
+              v.muted = true;
+              v.play().catch(() => {});
             });
           }
         } else {
@@ -407,12 +455,18 @@
       if (progressTween) progressTween.kill();
       const bar = document.getElementById('clip-progress');
       gsap.set(bar, { width: '0%' });
-      progressTween = gsap.to(bar, { width: '100%', duration: 6.0, ease: 'none' });
+      progressTween = gsap.to(bar, { width: '100%', duration: 4.8, ease: 'none' });
     }
 
     function goToSlide(nextIndex, immediate = false) {
       if (nextIndex < 0 || nextIndex >= slides.length) return;
       if (!immediate && (isTransitioning || nextIndex === currentSlide)) return;
+
+      // Cancel any pending 3-second finale timer if user navigates early
+      if (finaleDelayCall) {
+        finaleDelayCall.kill();
+        finaleDelayCall = null;
+      }
 
       isTransitioning = true;
       const prevSlide = currentSlide;
@@ -429,12 +483,13 @@
         ease: 'power2.inOut'
       });
 
+      // Zoom the plate smoothly into dead-center immediately
       gsap.to(stage, {
         x: cfg.x,
         y: cfg.y,
         scale: cfg.scale,
         opacity: cfg.opacity,
-        duration: immediate ? 0 : 1.0,
+        duration: immediate ? 0 : 1.05,
         ease: 'power3.inOut'
       });
 
@@ -450,30 +505,66 @@
       }
 
       const newEl = slides[nextIndex];
-      newEl.classList.add('active');
-      gsap.fromTo(newEl,
-        { opacity: 0, y: immediate ? 0 : (nextIndex > prevSlide ? 30 : -30) },
-        {
-          opacity: 1,
-          y: 0,
-          duration: immediate ? 0 : 0.75,
-          delay: immediate ? 0 : 0.2,
-          ease: 'power3.out',
-          onComplete: () => {
-            isTransitioning = false;
-          }
-        }
-      );
 
-      if (nextIndex < 4) {
-        playFullClip(nextIndex);
-      } else {
-        videos.forEach(v => v.pause());
+      if (nextIndex === 4) {
+        // 1. Keep clip4 visible on its appetizing cut frame while zoomed in
+        videos.forEach((v, i) => {
+          v.classList.toggle('active', i === 3);
+          v.pause();
+        });
         gsap.set('#clip-progress', { width: '100%' });
+
+        // 2. Allow user to scroll back up right after the zoom finishes (1.05s)
+        gsap.delayedCall(1.05, () => {
+          isTransitioning = false;
+        });
+
+        // 3. Hold on the clean zoomed-in plate for 3 FULL SECONDS before revealing footer text!
+        finaleDelayCall = gsap.delayedCall(3.0, () => {
+          gsap.to(finaleVignette, {
+            opacity: cfg.vignette,
+            duration: 0.9,
+            ease: 'power2.inOut'
+          });
+
+          newEl.classList.add('active');
+          gsap.fromTo(newEl,
+            { opacity: 0, y: 24 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.9,
+              ease: 'power3.out'
+            }
+          );
+        });
+      } else {
+        // Hide vignette when leaving Slide 4
+        gsap.to(finaleVignette, {
+          opacity: 0,
+          duration: immediate ? 0 : 0.5,
+          ease: 'power2.out'
+        });
+
+        newEl.classList.add('active');
+        gsap.fromTo(newEl,
+          { opacity: 0, y: immediate ? 0 : (nextIndex > prevSlide ? 30 : -30) },
+          {
+            opacity: 1,
+            y: 0,
+            duration: immediate ? 0 : 0.75,
+            delay: immediate ? 0 : 0.25,
+            ease: 'power3.out',
+            onComplete: () => {
+              isTransitioning = false;
+            }
+          }
+        );
+
+        playFullClip(nextIndex);
       }
     }
 
-    // Re-center stage dynamically on screen resize / orientation change
     window.addEventListener('resize', () => {
       const cfg = getSlideConfig(currentSlide);
       gsap.set(stage, { x: cfg.x, y: cfg.y, scale: cfg.scale, opacity: cfg.opacity });
